@@ -16,4 +16,19 @@ spec:
         - name: metersystem-worker
           image: metersystem-worker:latest
           imagePullPolicy: Never
+          env:
+            - name: ConnectionStrings__Postgres
+              value: "Host=postgres;Port=5432;Database=meters;Username=postgres;Password=postgres"
+            - name: RabbitMQ__Host
+              value: "rabbitmq"
+            - name: DOTNET_ENVIRONMENT
+              value: "Production"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          restartPolicy: Always
 
