@@ -1,0 +1,33 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.33512.142
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MeterSystem.Shared", "src\MeterSystem.Shared\MeterSystem.Shared.csproj", "{4AE2B04F-0528-4E9F-9B5B-4AE5F43DAB2A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MeterSystem.Api", "src\MeterSystem.Api\MeterSystem.Api.csproj", "{F35F3727-7B70-4A41-9308-2CC4C03BF739}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MeterSystem.Worker", "src\MeterSystem.Worker\MeterSystem.Worker.csproj", "{AFA6B341-9FA7-4C2C-9B92-2D0A2A7B3DA9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4AE2B04F-0528-4E9F-9B5B-4AE5F43DAB2A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4AE2B04F-0528-4E9F-9B5B-4AE5F43DAB2A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4AE2B04F-0528-4E9F-9B5B-4AE5F43DAB2A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4AE2B04F-0528-4E9F-9B5B-4AE5F43DAB2A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F35F3727-7B70-4A41-9308-2CC4C03BF739}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F35F3727-7B70-4A41-9308-2CC4C03BF739}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F35F3727-7B70-4A41-9308-2CC4C03BF739}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F35F3727-7B70-4A41-9308-2CC4C03BF739}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AFA6B341-9FA7-4C2C-9B92-2D0A2A7B3DA9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AFA6B341-9FA7-4C2C-9B92-2D0A2A7B3DA9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AFA6B341-9FA7-4C2C-9B92-2D0A2A7B3DA9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AFA6B341-9FA7-4C2C-9B92-2D0A2A7B3DA9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
