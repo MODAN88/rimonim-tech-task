@@ -1,6 +1,10 @@
+using System;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using MeterSystem.Shared.Models;
 using RabbitMQ.Client;
-using System.Text.Json;
 
 namespace MeterSystem.Api.Services;
 
@@ -24,47 +28,46 @@ public class RabbitMqPublisher : IQueuePublisher
 
     private void InitializeQueue()
     {
-        using var channel = _connection.CreateChannel();
+        using var channel = _connection.CreateChannelAsync(new CreateChannelOptions(false, false, null, null), CancellationToken.None).GetAwaiter().GetResult();
         
         // Declare exchange
-        channel.ExchangeDeclare(
+        channel.ExchangeDeclareAsync(
             exchange: ExchangeName,
             type: ExchangeType.Direct,
             durable: true,
-            autoDelete: false);
+            autoDelete: false,
+            arguments: null,
+            cancellationToken: CancellationToken.None).GetAwaiter().GetResult();
 
         // Declare queue
-        channel.QueueDeclare(
+        channel.QueueDeclareAsync(
             queue: QueueName,
             durable: true,
             exclusive: false,
-            autoDelete: false);
+            autoDelete: false,
+            arguments: null,
+            cancellationToken: CancellationToken.None).GetAwaiter().GetResult();
 
         // Bind queue to exchange
-        channel.QueueBind(
+        channel.QueueBindAsync(
             queue: QueueName,
             exchange: ExchangeName,
-            routingKey: RoutingKey);
-
-        channel.Close();
+            routingKey: RoutingKey,
+            arguments: null,
+            cancellationToken: CancellationToken.None).GetAwaiter().GetResult();
     }
 
     public async Task PublishReadingsAsync(ReadingsRequest request)
     {
-        using var channel = _connection.CreateChannel();
+        await using var channel = await _connection.CreateChannelAsync(new CreateChannelOptions(false, false, null, null), CancellationToken.None);
         
         var message = JsonSerializer.Serialize(request);
         var body = System.Text.Encoding.UTF8.GetBytes(message);
 
-        var properties = channel.CreateBasicProperties();
-        properties.Persistent = true;
-
-        channel.BasicPublish(
+        await channel.BasicPublishAsync(
             exchange: ExchangeName,
             routingKey: RoutingKey,
-            basicProperties: properties,
-            body: body);
-
-        await Task.CompletedTask;
+            body: body,
+            cancellationToken: CancellationToken.None);
     }
 }

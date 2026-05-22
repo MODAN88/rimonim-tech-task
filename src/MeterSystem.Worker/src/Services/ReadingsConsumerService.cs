@@ -34,7 +34,7 @@ public class ReadingsConsumerService : BackgroundService
         _logger.LogInformation("Stopping readings consumer service");
         if (_channel != null)
         {
-            await _channel.CloseAsync();
+            await _channel.CloseAsync(200, "Service stopping", CancellationToken.None);
             _channel.Dispose();
         }
         await base.StopAsync(cancellationToken);
@@ -44,30 +44,36 @@ public class ReadingsConsumerService : BackgroundService
     {
         try
         {
-            _channel = await _connection.CreateChannelAsync();
+            _channel = await _connection.CreateChannelAsync(new CreateChannelOptions(false, false, null, null), CancellationToken.None);
 
             // Declare exchange
             await _channel.ExchangeDeclareAsync(
                 exchange: ExchangeName,
                 type: ExchangeType.Direct,
                 durable: true,
-                autoDelete: false);
+                autoDelete: false,
+                arguments: null,
+                cancellationToken: CancellationToken.None);
 
             // Declare queue
             await _channel.QueueDeclareAsync(
                 queue: QueueName,
                 durable: true,
                 exclusive: false,
-                autoDelete: false);
+                autoDelete: false,
+                arguments: null,
+                cancellationToken: CancellationToken.None);
 
             // Bind queue to exchange
             await _channel.QueueBindAsync(
                 queue: QueueName,
                 exchange: ExchangeName,
-                routingKey: RoutingKey);
+                routingKey: RoutingKey,
+                arguments: null,
+                cancellationToken: CancellationToken.None);
 
             // Set QoS
-            await _channel.BasicQosAsync(0, 10, false);
+            await _channel.BasicQosAsync(0, 10, false, CancellationToken.None);
 
             var consumer = new AsyncEventingBasicConsumer(_channel);
             consumer.ReceivedAsync += async (model, ea) =>
@@ -85,14 +91,14 @@ public class ReadingsConsumerService : BackgroundService
                         await processor.ProcessAsync(request);
                         
                         // Acknowledge the message
-                        await _channel.BasicAckAsync(ea.DeliveryTag, false);
+                        await _channel.BasicAckAsync(ea.DeliveryTag, false, CancellationToken.None);
                     }
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Error processing message");
                     // Nack and requeue the message
-                    await _channel.BasicNackAsync(ea.DeliveryTag, false, true);
+                    await _channel.BasicNackAsync(ea.DeliveryTag, false, true, CancellationToken.None);
                 }
             };
 
@@ -100,7 +106,11 @@ public class ReadingsConsumerService : BackgroundService
                 queue: QueueName,
                 autoAck: false,
                 consumerTag: "readings-consumer",
-                consumer: consumer);
+                noLocal: false,
+                exclusive: false,
+                arguments: null,
+                consumer: consumer,
+                cancellationToken: stoppingToken);
 
             _logger.LogInformation("Consumer started listening on queue {QueueName}", QueueName);
             

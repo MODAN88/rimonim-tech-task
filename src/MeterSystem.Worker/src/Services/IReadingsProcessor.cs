@@ -1,6 +1,12 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Threading.Tasks;
+using Dapper;
+using Microsoft.Extensions.Logging;
 using MeterSystem.Shared.Models;
 using MeterSystem.Shared.Services;
-using Dapper;
 
 namespace MeterSystem.Worker.Services;
 
@@ -47,7 +53,7 @@ public class ReadingsProcessor : IReadingsProcessor
         }
     }
 
-    private async Task<long> GetOrCreateMeterAsync(var connection, long meterNumber)
+    private async Task<long> GetOrCreateMeterAsync(IDbConnection connection, long meterNumber)
     {
         // Try to get existing meter
         var meterId = await connection.QuerySingleOrDefaultAsync<long?>(
@@ -64,10 +70,10 @@ public class ReadingsProcessor : IReadingsProcessor
             "INSERT INTO meters (meter_number) VALUES (@MeterNumber) RETURNING meter_id",
             new { MeterNumber = meterNumber });
 
-        return meterId;
+        return meterId.Value;
     }
 
-    private async Task InsertReadingsAsync(var connection, long meterId, Dictionary<DateTime, double> readings)
+    private async Task InsertReadingsAsync(IDbConnection connection, long meterId, Dictionary<DateTime, double> readings)
     {
         foreach (var (timestamp, value) in readings)
         {

@@ -1,3 +1,11 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
 using MeterSystem.Worker.Services;
 using MeterSystem.Shared.Services;
@@ -13,7 +21,7 @@ builder.Services.AddSingleton<IDbConnectionFactory>(new DbConnectionFactory(post
 builder.Services.AddSingleton<IConnection>(sp =>
 {
     var factory = new ConnectionFactory() { HostName = rabbitmqHost };
-    return factory.CreateConnection();
+    return factory.CreateConnectionAsync(CancellationToken.None).GetAwaiter().GetResult();
 });
 
 builder.Services.AddScoped<IReadingsProcessor, ReadingsProcessor>();
